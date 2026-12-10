@@ -15,3 +15,5 @@ export const useListOfMessageByDates = () => useState<{
   "date": string,
   "description": string
 }[]>('listOfMessageByDates', () => [])
+
+export const useArchiveLogoProgress = () => useState<number>('archiveLogoProgress', () => 0)
