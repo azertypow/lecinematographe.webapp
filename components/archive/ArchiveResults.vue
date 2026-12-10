@@ -18,14 +18,22 @@
                 <thead>
                     <tr>
                         <th v-if="display.thumbnail" scope="col"><span class="archives-sr">Affiche</span></th>
-                        <th v-if="display.title" scope="col">Titre</th>
-                        <th v-if="display.director" scope="col">Cinéaste</th>
-                        <th v-if="display.year" scope="col">Année</th>
-                        <th v-if="display.country" scope="col">Pays</th>
-                        <th v-if="display.duration" scope="col">Durée</th>
-                        <th v-if="display.language" scope="col">Langue originale</th>
-                        <th v-if="display.sessionType" scope="col">Type de séance</th>
-                        <th v-if="display.date" scope="col">Date de projection</th>
+                        <th
+                            v-for="column in columns"
+                            :key="column.key"
+                            scope="col"
+                            :aria-sort="sort.key === column.key ? (sort.direction === 'asc' ? 'ascending' : 'descending') : 'none'"
+                        >
+                            <button
+                                type="button"
+                                class="archives-colsort"
+                                :class="{'is-active': sort.key === column.key}"
+                                @click="emit('sort', nextArchiveSort(sort, column.key))"
+                            >
+                                {{ column.label }}
+                                <span v-if="sort.key === column.key" class="archives-sort-arrow" :class="`is-${sort.direction}`" aria-hidden="true"></span>
+                            </button>
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
@@ -44,8 +52,8 @@
 </template>
 
 <script setup lang="ts">
-import {formatArchiveMonth, type ArchiveFilmView, type ArchiveSort} from "~/_utils/archiveCatalog"
-import type {ArchiveDisplayKey, ArchiveMode} from "~/composables/useArchivePreferences"
+import {formatArchiveMonth, nextArchiveSort, type ArchiveFilmView, type ArchiveSort, type ArchiveSortKey} from "~/_utils/archiveCatalog"
+import {ARCHIVE_LIST_COLUMNS, type ArchiveDisplayKey, type ArchiveMode} from "~/composables/useArchivePreferences"
 
 const props = defineProps<{
     visible: ArchiveFilmView[]
@@ -55,10 +63,17 @@ const props = defineProps<{
     hasMore: boolean
 }>()
 
-const emit = defineEmits<{load: []}>()
+const emit = defineEmits<{
+    load: []
+    sort: [value: ArchiveSort]
+}>()
+
+const columns = computed(() => ARCHIVE_LIST_COLUMNS.filter((column): column is {key: ArchiveSortKey, label: string} => {
+    return column.key !== "thumbnail" && column.key !== "duration" && props.display[column.key]
+}))
 
 const groups = computed(() => {
-    if (props.sort !== "date") return [{label: "", films: props.visible}]
+    if (props.sort.key !== "date") return [{label: "", films: props.visible}]
     const grouped: {label: string, films: ArchiveFilmView[]}[] = []
     for (const view of props.visible) {
         const label = formatArchiveMonth(view.reference.startAt)

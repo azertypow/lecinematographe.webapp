@@ -17,7 +17,7 @@
         </button>
         <span class="archives-count" aria-live="polite">{{ countLabel }}</span>
         <div ref="sortRoot" class="archives-sort" @focusout="onSortFocusOut">
-            <span>Trier par</span>
+            <span class="archives-sort__label">Trier par</span>
             <button
                 type="button"
                 class="archives-sort__trigger"
@@ -41,9 +41,12 @@
                     type="button"
                     class="archives-sort__option"
                     role="option"
-                    :aria-selected="sort === option.value"
-                    @click="chooseSort(option.value)"
-                >{{ option.label }}</button>
+                    :aria-selected="sort.key === option.key"
+                    @click="chooseSort(option.key)"
+                >
+                    {{ option.label }}
+                    <span v-if="sort.key === option.key" class="archives-sort-arrow" :class="`is-${sort.direction}`" aria-hidden="true"></span>
+                </button>
             </div>
         </div>
         <div class="archives-modes" aria-label="Affichage">
@@ -54,7 +57,7 @@
 </template>
 
 <script setup lang="ts">
-import type {ArchiveSort} from "~/_utils/archiveCatalog"
+import {ARCHIVE_SORT_COLUMNS, nextArchiveSort, type ArchiveSort, type ArchiveSortKey} from "~/_utils/archiveCatalog"
 import type {ArchiveMode} from "~/composables/useArchivePreferences"
 
 const props = defineProps<{
@@ -70,17 +73,14 @@ const emit = defineEmits<{
     "update:mode": [value: ArchiveMode]
 }>()
 
-const sortOptions: {value: ArchiveSort, label: string}[] = [
-    {value: "date", label: "Date de projection"},
-    {value: "title", label: "Titre A–Z"},
-]
+const sortOptions = ARCHIVE_SORT_COLUMNS
 
 const sortRoot = ref<HTMLElement | null>(null)
 const sortOpen = ref(false)
-const sortLabel = computed(() => sortOptions.find(option => option.value === props.sort)?.label || "Date de projection")
+const sortLabel = computed(() => sortOptions.find(option => option.key === props.sort.key)?.label || "Date de projection")
 
-function chooseSort(value: ArchiveSort) {
-    emit("update:sort", value)
+function chooseSort(key: ArchiveSortKey) {
+    emit("update:sort", nextArchiveSort(props.sort, key))
     sortOpen.value = false
     sortRoot.value?.querySelector("button")?.focus()
 }

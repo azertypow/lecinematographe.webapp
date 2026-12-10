@@ -39,7 +39,30 @@ export type ArchiveFilters = {
     sessionTypes: string[]
 }
 
-export type ArchiveSort = "date" | "title"
+export type ArchiveSortKey = "title" | "director" | "year" | "date" | "country" | "language" | "sessionType"
+export type ArchiveSortDirection = "asc" | "desc"
+export type ArchiveSort = {key: ArchiveSortKey, direction: ArchiveSortDirection}
+
+export const ARCHIVE_SORT_COLUMNS: {key: ArchiveSortKey, label: string}[] = [
+    {key: "date", label: "Date de projection"},
+    {key: "title", label: "Titre"},
+    {key: "director", label: "Cinéaste"},
+    {key: "year", label: "Année de réalisation"},
+    {key: "country", label: "Pays"},
+    {key: "language", label: "Langue originale"},
+    {key: "sessionType", label: "Type de séance"},
+]
+
+export function defaultArchiveSort(): ArchiveSort {
+    return {key: "date", direction: "desc"}
+}
+
+export function nextArchiveSort(current: ArchiveSort, key: ArchiveSortKey): ArchiveSort {
+    if (current.key === key) {
+        return {key, direction: current.direction === "asc" ? "desc" : "asc"}
+    }
+    return {key, direction: "asc"}
+}
 
 export type ArchiveFilmView = {
     film: ArchiveFilm
@@ -254,6 +277,48 @@ export function buildArchive(screenings: ApiTicketack_screening[], now = new Dat
     return [...films.values()]
 }
 
+function displayedText(view: ArchiveFilmView, key: ArchiveSortKey): string {
+    if (key === "title") return view.film.title
+    if (key === "director") return view.film.directors.join(", ")
+    if (key === "country") return view.film.countries.map(code => getCountryName(code).value).join(", ")
+    if (key === "language") return view.film.originalLanguages.join(", ")
+    if (key === "sessionType") return view.reference.sessionTypes.join(", ")
+    return ""
+}
+
+function compareFilled(order: number, direction: ArchiveSortDirection): number {
+    return direction === "asc" ? order : -order
+}
+
+function compareText(a: string, b: string, direction: ArchiveSortDirection): number {
+    const aEmpty = !normalizeSearch(a)
+    const bEmpty = !normalizeSearch(b)
+    if (aEmpty || bEmpty) {
+        if (aEmpty && bEmpty) return 0
+        return aEmpty ? 1 : -1
+    }
+    return compareFilled(a.localeCompare(b, "fr", {sensitivity: "base"}), direction)
+}
+
+function compareYear(a: number | null, b: number | null, direction: ArchiveSortDirection): number {
+    if (a == null || b == null) {
+        if (a == null && b == null) return 0
+        return a == null ? 1 : -1
+    }
+    return compareFilled(a - b, direction)
+}
+
+function compareArchiveViews(a: ArchiveFilmView, b: ArchiveFilmView, sort: ArchiveSort): number {
+    const order = sort.key === "year"
+        ? compareYear(a.film.year, b.film.year, sort.direction)
+        : sort.key === "date"
+            ? compareText(a.reference.startAt, b.reference.startAt, sort.direction)
+            : compareText(displayedText(a, sort.key), displayedText(b, sort.key), sort.direction)
+    if (order !== 0) return order
+    return a.film.title.localeCompare(b.film.title, "fr", {sensitivity: "base"})
+        || a.film.id.localeCompare(b.film.id)
+}
+
 function sessionFiltersActive(filters: ArchiveFilters): boolean {
     return filters.year != null || filters.sessionTypes.length > 0
 }
@@ -293,13 +358,7 @@ export function queryArchive(
         views.push({film, reference, matching})
     }
 
-    views.sort((a, b) => {
-        if (sort === "title") {
-            return a.film.title.localeCompare(b.film.title, "fr", {sensitivity: "base"})
-        }
-        return b.reference.startAt.localeCompare(a.reference.startAt)
-            || a.film.title.localeCompare(b.film.title, "fr", {sensitivity: "base"})
-    })
+    views.sort((a, b) => compareArchiveViews(a, b, sort))
 
     return views
 }

@@ -3,7 +3,7 @@
         <details ref="panel">
             <summary>Personnaliser les colonnes</summary>
             <div class="archives-display__panel">
-                <label v-for="field in ARCHIVE_DISPLAY_FIELDS" :key="field.key">
+                <label v-for="field in ARCHIVE_CUSTOM_COLUMNS" :key="field.key">
                     <input
                         type="checkbox"
                         :checked="display[field.key]"
@@ -18,7 +18,7 @@
 </template>
 
 <script setup lang="ts">
-import {ARCHIVE_DISPLAY_FIELDS, type ArchiveDisplayKey} from "~/composables/useArchivePreferences"
+import {ARCHIVE_CUSTOM_COLUMNS, type ArchiveDisplayKey} from "~/composables/useArchivePreferences"
 
 defineProps<{
     display: Record<ArchiveDisplayKey, boolean>

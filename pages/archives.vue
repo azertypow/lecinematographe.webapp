@@ -63,6 +63,7 @@
                     :display="display"
                     :has-more="visibleCount < views.length"
                     @load="loadMore"
+                    @sort="sort = $event"
                 />
             </template>
         </section>
@@ -75,6 +76,7 @@ import {fetchArchiveHero} from "~/_utils/apiCms"
 import {
     archiveFacets,
     emptyArchiveFilters,
+    defaultArchiveSort,
     filmCountLabel,
     queryArchive,
     type ArchiveFilters,
@@ -95,7 +97,7 @@ const hero = ref<ArchiveHero>({
 })
 const filters = reactive<ArchiveFilters>(emptyArchiveFilters())
 const filtersOpen = ref(false)
-const sort = ref<ArchiveSort>("date")
+const sort = ref<ArchiveSort>(defaultArchiveSort())
 const queryInput = ref("")
 const query = ref("")
 const searchPinned = ref(false)

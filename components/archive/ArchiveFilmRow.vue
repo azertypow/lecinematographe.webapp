@@ -15,12 +15,11 @@
             <nuxt-link :to="`/film/${view.reference.id}`">{{ view.film.title }}</nuxt-link>
         </td>
         <td v-if="display.director" data-label="Cinéaste">{{ directors }}</td>
-        <td v-if="display.year" data-label="Année">{{ view.film.year ?? "—" }}</td>
+        <td v-if="display.year" class="archives-row__year" data-label="Année">{{ view.film.year ?? "—" }}</td>
+        <td v-if="display.date" class="archives-row__date" data-label="Date de projection">{{ formatArchiveDate(view.reference.startAt) }}</td>
         <td v-if="display.country" data-label="Pays">{{ countries }}</td>
-        <td v-if="display.duration" data-label="Durée">{{ view.film.duration ? `${view.film.duration} min` : "—" }}</td>
         <td v-if="display.language" data-label="Langue originale">{{ languages }}</td>
         <td v-if="display.sessionType" data-label="Type de séance">{{ sessionType }}</td>
-        <td v-if="display.date" data-label="Date de projection">{{ formatArchiveDate(view.reference.startAt) }}</td>
     </tr>
 </template>
 

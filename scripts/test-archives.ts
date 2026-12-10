@@ -3,10 +3,14 @@ import type {ApiTicketack_screening} from "../_utils/apiTicketack"
 import {
     archiveFacets,
     buildArchive,
+    defaultArchiveSort,
+    nextArchiveSort,
     normalizeSearch,
     queryArchive,
     type ArchiveFilters,
+    type ArchiveSort,
 } from "../_utils/archiveCatalog"
+import {normalizeDisplay} from "../composables/useArchivePreferences"
 
 const placeholder = "d464d8d4-d418-4a6f-aa51-90f92f162420"
 const now = new Date("2026-12-10T12:00:00.000Z")
@@ -73,24 +77,26 @@ assert.equal(films.find(film => film.id === "f5")?.posterUrl, null)
 assert.equal(films.find(film => film.id === "f5")?.year, null)
 
 const none: ArchiveFilters = {year: null, months: [], decade: null, countries: [], languages: [], sessionTypes: []}
-assert.equal(queryArchive(films, none, "yeux", "date")[0]?.film.id, "f1")
-assert.equal(queryArchive(films, none, "KUROSAWA", "date").length, 1)
-assert.equal(queryArchive(films, none, "japon", "title").length, 1)
-assert.equal(queryArchive(films, none, "avant-premiere", "date").length, 1)
+const recent: ArchiveSort = defaultArchiveSort()
+const title: ArchiveSort = {key: "title", direction: "asc"}
+assert.equal(queryArchive(films, none, "yeux", recent)[0]?.film.id, "f1")
+assert.equal(queryArchive(films, none, "KUROSAWA", recent).length, 1)
+assert.equal(queryArchive(films, none, "japon", title).length, 1)
+assert.equal(queryArchive(films, none, "avant-premiere", recent).length, 1)
 assert.equal(normalizeSearch("Été"), normalizeSearch("ete"))
 
-const eighties = queryArchive(films, {...none, decade: 1980, year: 2026}, "", "date")
+const eighties = queryArchive(films, {...none, decade: 1980, year: 2026}, "", recent)
 assert.deepEqual(eighties.map(view => view.film.id), ["f1"])
 assert.equal(eighties[0].reference.id, "s2")
 
-const japanOrFrance = queryArchive(films, {...none, countries: ["JP", "SN"]}, "", "title")
+const japanOrFrance = queryArchive(films, {...none, countries: ["JP", "SN"]}, "", title)
 assert.deepEqual(japanOrFrance.map(view => view.film.id), ["f2", "f1"])
 
-const monthAndType = queryArchive(films, {...none, year: 2026, months: [1], sessionTypes: ["Avant-première"]}, "", "date")
+const monthAndType = queryArchive(films, {...none, year: 2026, months: [1], sessionTypes: ["Avant-première"]}, "", recent)
 assert.equal(monthAndType.length, 1)
 assert.equal(monthAndType[0].reference.id, "s2")
 
-const wrongMonth = queryArchive(films, {...none, year: 2026, months: [3], sessionTypes: ["Avant-première"]}, "", "date")
+const wrongMonth = queryArchive(films, {...none, year: 2026, months: [3], sessionTypes: ["Avant-première"]}, "", recent)
 assert.equal(wrongMonth.length, 0, "le mois et le type doivent concerner la même séance")
 
 const facets = archiveFacets(films)
@@ -104,5 +110,25 @@ const noType = buildArchive([
     screening({id: "n1", filmId: "n", title: "Nu", start: "2025-01-01T12:00:00.000Z", year: 2011, languages: ["fr"]}),
 ], now)
 assert.deepEqual(archiveFacets(noType).sessionTypes, [])
+
+const byDirector = queryArchive(films, none, "", {key: "director", direction: "asc"}).map(view => view.film.id)
+assert.equal(byDirector.at(-1), "f5", "un cinéaste manquant termine le classement")
+assert.equal(byDirector[0], "f1")
+const byYear = queryArchive(films, none, "", {key: "year", direction: "asc"}).map(view => view.film.id)
+assert.equal(byYear.at(-1), "f5")
+assert.equal(byYear[0], "f1")
+const newestFirst = queryArchive(films, none, "", recent).map(view => view.film.id)
+assert.equal(newestFirst[0], "f1")
+assert.deepEqual(nextArchiveSort(recent, "date"), {key: "date", direction: "asc"})
+assert.deepEqual(nextArchiveSort(recent, "title"), {key: "title", direction: "asc"})
+assert.deepEqual(nextArchiveSort({key: "title", direction: "asc"}, "title"), {key: "title", direction: "desc"})
+
+const legacy = normalizeDisplay({thumbnail: false, title: false, duration: true, year: true, date: false, removed: true})
+assert.equal(legacy.thumbnail, true)
+assert.equal(legacy.title, true)
+assert.equal(legacy.director, true)
+assert.equal(legacy.year, true)
+assert.equal(legacy.date, false)
+assert.equal(legacy.duration, false)
 
 console.log("archives: ok", films.length, "films de test")
