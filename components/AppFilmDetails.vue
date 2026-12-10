@@ -57,7 +57,7 @@
         ></div>
 
         <div class="v-app-film-details__details"
-             v-if="nextSeances"
+             v-if="nextSeances?.length"
         >
           <div class="v-app-film-details__details__header app-flex app-flex--align_center app-flex--gap_regular app-flex--nowrap">
             <h3 class="lc-typo-with-dot">SÉANCES</h3>
@@ -87,6 +87,24 @@
                 </div>
               </div>
             </template>
+          </div>
+        </div>
+
+        <div class="v-app-film-details__details"
+             v-if="showPastScreenings && pastScreenings.length"
+        >
+          <div class="v-app-film-details__details__header app-flex app-flex--align_center app-flex--gap_regular app-flex--nowrap">
+            <h3 class="lc-typo-with-dot">PROJECTIONS PASSÉES</h3>
+          </div>
+          <div class="v-app-film-details__details__info">
+            <div
+                class="v-app-film-details__details__info__item"
+                v-for="pastSeance in pastScreenings"
+                :key="pastSeance.id"
+            >
+              <div>{{ new Date(pastSeance.startAt).toLocaleDateString('fr-FR', dateOptionsDayOnly) }}</div>
+              <div>{{ formatDateFromDate(new Date(pastSeance.startAt)) }}</div>
+            </div>
           </div>
         </div>
 
@@ -208,7 +226,17 @@ import {getLanguageName} from "~/_utils/getLanguageName";
 
 const props = defineProps<{
     ticketFilm: ApiTicketack_screening
+    showPastScreenings?: boolean
 }>()
+
+const {films: archiveFilms, load: loadArchive} = useArchiveCatalog()
+
+const pastScreenings = computed(() => {
+    if (!props.showPastScreenings) return []
+    const filmId = props.ticketFilm.films?.[0]?._id
+    if (!filmId) return []
+    return archiveFilms.value?.find(film => film.id === filmId)?.screenings || []
+})
 
 const nextSeances: Ref<UnwrapRef<null | ApiTicketack_screening[]>> = ref(null)
 
@@ -241,6 +269,7 @@ const vimeoLink = computed(() => props.ticketFilm.films[0]?.opaque.trailers.find
 
 onMounted(async () => {
     nextSeances.value = (await apiGetSeancesOfFilm(props.ticketFilm.films[0]._id))
+    if (props.showPastScreenings) loadArchive()
 })
 
 const colorBG: Ref<UnwrapRef<number[] | null>> = ref(null)

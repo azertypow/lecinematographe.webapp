@@ -1,0 +1,102 @@
+title: Archives
+
+options:
+  changeSlug: false
+  preview: "http://localhost:3001/archives"
+
+status:
+  draft:
+    label: Brouillon
+    text: La page n'est pas lisible par le site public.
+  unlisted:
+    label: Publiée hors liste
+    text: La hero section est lisible par le site. La page n'entre pas dans la navigation tant qu'elle n'est pas listée.
+  listed:
+    label: Listée
+    text: La page peut apparaître dans la navigation si l'affichage est activé.
+
+columns:
+  main:
+    width: 2/3
+    sections:
+      hero:
+        type: fields
+        label: Hero section
+        fields:
+          hero_title:
+            label: Titre
+            type: text
+            default: "Les archives du Cinématographe"
+            help: Titre affiché dans la hero section. Les films viennent de la programmation, pas de cette page.
+
+          show_in_nav:
+            label: Navigation
+            type: toggle
+            default: false
+            text:
+              - ne pas afficher dans la navigation
+              - afficher dans la navigation
+            help: Laisser désactivé. Le menu du site n'est pas modifié tant que ce réglage reste éteint. L'adresse publique reste /archives.
+
+          hero_image_1:
+            label: Image 1
+            type: files
+            max: 1
+            layout: cards
+            help: Grand photogramme à gauche.
+            uploads: true
+
+          hero_image_2:
+            label: Image 2
+            type: files
+            max: 1
+            layout: cards
+            help: Affiche centrale, qui avance au premier plan au défilement.
+            uploads: true
+
+          hero_image_3:
+            label: Image 3
+            type: files
+            max: 1
+            layout: cards
+            help: Photogramme au centre droit.
+            uploads: true
+
+          hero_image_4:
+            label: Image 4
+            type: files
+            max: 1
+            layout: cards
+            help: Photogramme en haut à droite.
+            uploads: true
+
+          hero_image_5:
+            label: Image 5
+            type: files
+            max: 1
+            layout: cards
+            help: Petit photogramme à droite.
+            uploads: true
+
+          hero_image_6:
+            label: Image 6
+            type: files
+            max: 1
+            layout: cards
+            help: Photogramme en bas, sous l'affiche centrale.
+            uploads: true
+
+  side:
+    width: 1/3
+    sections:
+      info:
+        type: fields
+        fields:
+          archives_info:
+            label: Archives
+            type: info
+            text: >
+              Créez cette page avec le slug archives.
+              Seule la hero section est éditée ici.
+              Une image vide est simplement omise sur le site.
+              Le déploiement de ce blueprint n'écrit aucun film et ne modifie pas les pages existantes.
