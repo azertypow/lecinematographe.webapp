@@ -10,6 +10,8 @@
     "deploy:infomaniak": "bash ./scripts/deploy-infomaniak.sh",
     "deploy:infomaniak:dry": "bash ./scripts/deploy-infomaniak.sh --dry-run",
     "deploy:infomaniak:safe": "bash ./scripts/deploy-infomaniak.sh --safe",
+    "deploy:sondage": "bash ./scripts/deploy-sondage-infomaniak.sh",
+    "deploy:sondage:dry": "bash ./scripts/deploy-sondage-infomaniak.sh --dry-run",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare"
   },

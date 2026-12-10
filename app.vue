@@ -2,7 +2,7 @@
 import AppNav from "~/components/AppNav.vue";
 import AppIntroAnimation from "~/components/AppIntroAnimation.vue";
 import {useListOfMessageByDates, usePagesData, usePlayerLink} from "~/composables/states";
-import {type Api_blocks_content, type IApiCmsPage, KQL_Admin, type KQL_Admin_response} from "~/_utils/apiCms";
+import {type IApiCmsPage, KQL_Admin} from "~/_utils/apiCms";
 import type {Ref} from "vue";
 
 const menuIsOpen = useMenuIsOpen()
@@ -19,7 +19,6 @@ onMounted(async () => {
     setTimeout( () => appIsLoading.value = false, 1_000)
 
     const pages: {
-        contenu: string
         slug: string
         title: string
         show_in_nav: 'true' | 'false'
@@ -29,24 +28,18 @@ onMounted(async () => {
             select: {
                 'title' : true,
                 'slug' : true,
-                'contenu' : true,
                 'show_in_nav' : true,
             }
         })
     ).result
 
     usePagesData().value = {
-        pages: pages.map(page => {
-                const pageContent = JSON.parse(page.contenu) as Api_blocks_content[]
-
-                return ({
-                    slug: page.slug,
-                    title: page.title,
-                    subsections: [],
-                    show_in_nav: page.show_in_nav
-                } satisfies IApiCmsPage)
-            }
-        )
+        pages: pages.map(page => ({
+            slug: page.slug,
+            title: page.title,
+            subsections: [],
+            show_in_nav: page.show_in_nav
+        } satisfies IApiCmsPage))
     }
 
     window.addEventListener('scroll', () => {

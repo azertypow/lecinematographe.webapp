@@ -1,0 +1,460 @@
+@font-face {
+  font-family: "DIN Dong";
+  src: url("/fonts/DINdong.woff2") format("woff2"),
+       url("/fonts/DINdong.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: InterVariable;
+  src: url("/fonts/InterVariable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: InterVariable;
+  src: url("/fonts/InterVariable-Italic.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 34px;
+  background: #000;
+}
+
+body {
+  margin: 0;
+  background: #000;
+  color: #fff;
+  font-family: InterVariable, sans-serif;
+  font-size: 0.52rem;
+  font-variation-settings: "wght" 450, "opsz" 20;
+  line-height: 1.45;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.borne {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.passer {
+  position: absolute;
+  left: 0.5rem;
+  top: 0.5rem;
+  transform: translateY(-150%);
+  background: #fff;
+  color: #000;
+  font-family: "DIN Dong", sans-serif;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 0.4rem 0.7rem;
+  z-index: 4;
+}
+
+.passer:focus {
+  transform: none;
+}
+
+.entete {
+  position: fixed;
+  z-index: 3;
+  top: calc(0.35rem + env(safe-area-inset-top));
+  left: 0.55rem;
+  right: 0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 64px;
+  padding: 0.2rem 0.35rem 0.2rem 0.7rem;
+  background: #161616;
+  border-radius: 999px;
+}
+
+.marque {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 48px;
+  min-width: 48px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.marque__oeil {
+  height: 34px;
+  width: auto;
+}
+
+.marque__nom {
+  height: 15px;
+  width: auto;
+  max-width: 46vw;
+}
+
+.info {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1.5px dotted #fff;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  font-family: "DIN Dong", sans-serif;
+  font-size: 0.62rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.contenu {
+  padding-top: calc(4.15rem + env(safe-area-inset-top));
+}
+
+.accueil {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2.6rem;
+  min-height: calc(100dvh - 4.15rem - env(safe-area-inset-top));
+  padding: 1.2rem 1rem calc(1.6rem + env(safe-area-inset-bottom));
+}
+
+.bloc,
+.scene,
+.etat {
+  width: min(28rem, 100%);
+  margin-inline: auto;
+  text-align: center;
+}
+
+.etiquette {
+  width: min(26rem, 100%);
+  margin: 0 auto 1.15rem;
+}
+
+.filet {
+  display: block;
+  height: 1px;
+  background-image: radial-gradient(circle, #fff 0.7px, transparent 0.85px);
+  background-size: 7px 1px;
+  background-repeat: repeat-x;
+  background-position: center;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+.etiquette__mot {
+  margin: 0.28rem 0;
+  font-family: "DIN Dong", sans-serif;
+  font-size: 0.4rem;
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.bloc__titre,
+.question__intitule {
+  margin: 0 auto 0.7rem;
+  max-width: 16em;
+  font-family: "DIN Dong", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 400;
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+
+.chapeau,
+.lecture,
+.etat,
+.erreur {
+  margin: 0 auto 0.8rem;
+  max-width: 22em;
+}
+
+.texte-riche p {
+  margin: 0;
+}
+
+.texte-riche p + p {
+  margin-top: 0.6rem;
+}
+
+.texte-riche a {
+  color: inherit;
+}
+
+.pilule,
+.courriel button,
+.retour {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.35rem 0.85rem;
+  border: 0;
+  border-radius: 0.18rem;
+  background: #fff;
+  color: #000;
+  font-family: "DIN Dong", sans-serif;
+  font-size: 0.42rem;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.pilule:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.courriel {
+  display: flex;
+  width: min(15rem, 100%);
+  margin: 0.9rem auto 0;
+  overflow: hidden;
+  border: 1px solid #fff;
+  border-radius: 0.18rem;
+  background: #000;
+}
+
+.courriel input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 0.55rem;
+  border: 0;
+  background: #000;
+  color: #fff;
+  font-family: "DIN Dong", sans-serif;
+  font-size: 0.5rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.courriel input::placeholder {
+  color: #fff;
+  opacity: 1;
+}
+
+.courriel button {
+  flex: 0 0 auto;
+  border-radius: 0;
+}
+
+.erreur {
+  margin-top: 0.7rem;
+  padding-left: 0.55rem;
+  border-left: 3px solid #ff6464;
+  text-align: left;
+}
+
+.parcours {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 4.15rem - env(safe-area-inset-top));
+}
+
+.parcours__corps {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 1.35rem 1rem 0.8rem;
+}
+
+.parcours__bas {
+  display: flex;
+  justify-content: center;
+  padding: 0.4rem 1rem calc(1.15rem + env(safe-area-inset-bottom));
+}
+
+.scene {
+  padding-top: 0.35rem;
+}
+
+.progression {
+  margin: -0.55rem 0 0.85rem;
+  font-family: "DIN Dong", sans-serif;
+  font-size: 0.4rem;
+  letter-spacing: 0.12em;
+}
+
+.zone {
+  width: min(20rem, 100%);
+  margin: 0.4rem auto 0;
+}
+
+.reponses,
+.echelle {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.echelle {
+  flex-direction: row;
+}
+
+.choix {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #fff;
+  border-radius: 0.18rem;
+  background: #000;
+  color: #fff;
+  font-family: "DIN Dong", sans-serif;
+  font-size: 0.48rem;
+  line-height: 1.15;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.echelle .choix {
+  min-width: 48px;
+  padding-inline: 0.2rem;
+}
+
+.choix--retenu {
+  background: #fff;
+  color: #000;
+}
+
+.coche {
+  width: 0.55rem;
+  height: 0.55rem;
+  flex: 0 0 auto;
+  border: 1.5px solid currentColor;
+  border-radius: 0.08rem;
+}
+
+.coche--oui {
+  background: currentColor;
+}
+
+.champ {
+  display: block;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #fff;
+  border-radius: 0.18rem;
+  background: #000;
+  color: #fff;
+  font-size: 0.52rem;
+  text-align: left;
+}
+
+.champ--long {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.nav-questions {
+  display: flex;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 1.15rem;
+}
+
+.retour {
+  background: transparent;
+  color: #fff;
+  border: 1px solid #fff;
+}
+
+.retour:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.infos {
+  width: min(24rem, calc(100% - 1.5rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 1rem;
+  border: 1px solid #fff;
+  border-radius: 0.2rem;
+  background: #000;
+  color: #fff;
+  text-align: center;
+}
+
+.infos::backdrop {
+  background: rgb(0 0 0 / 72%);
+}
+
+.infos__titre {
+  margin: 0 0 0.7rem;
+  font-family: "DIN Dong", sans-serif;
+  font-size: 0.7rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.pilule:focus-visible,
+.courriel button:focus-visible,
+.choix--retenu:focus-visible,
+.passer:focus-visible {
+  outline-color: #000;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+@media (orientation: landscape) {
+  .accueil {
+    gap: 1.4rem;
+    justify-content: safe center;
+  }
+
+  .bloc__titre,
+  .question__intitule {
+    font-size: 0.95rem;
+  }
+
+  .marque__nom {
+    max-width: 28vw;
+  }
+}
