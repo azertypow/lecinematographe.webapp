@@ -5,11 +5,12 @@
             :images="hero.images"
             :query="queryInput"
             :progress="archiveProgress"
+            :pinned="searchPinned"
             @update:query="queryInput = $event"
             @submit="scrollToResults"
         />
 
-        <section id="archives-collection" class="archives-collection" aria-label="Films archivés">
+        <section id="archives-collection" class="archives-collection" :class="{'is-list': mode === 'list'}" aria-label="Films archivés">
             <p v-if="status === 'loading' && !films" class="archives-empty">Chargement des archives…</p>
             <p v-else-if="status === 'error'" class="archives-empty">Les archives sont momentanément indisponibles.</p>
             <template v-else>
@@ -48,7 +49,7 @@
                     @toggle-session-type="toggleValue(filters.sessionTypes, $event)"
                 />
                 <ArchiveDisplaySettings
-                    v-if="mode === 'grid'"
+                    v-if="mode === 'list'"
                     :display="display"
                     @toggle="toggleField"
                     @reset="resetDisplay"
@@ -97,8 +98,10 @@ const filtersOpen = ref(false)
 const sort = ref<ArchiveSort>("date")
 const queryInput = ref("")
 const query = ref("")
+const searchPinned = ref(false)
 const visibleCount = ref(PAGE_SIZE)
 let queryTimer: ReturnType<typeof setTimeout> | undefined
+let headerObserver: ResizeObserver | null = null
 
 watch(queryInput, value => {
     clearTimeout(queryTimer)
@@ -163,6 +166,27 @@ function onScroll() {
     const distance = window.innerWidth <= 700 ? 72 : 130
     const next = Math.min(1, Math.max(0, window.scrollY / distance))
     archiveProgress.value = reduce ? (next > 0.45 ? 1 : 0) : next
+    placeSearch()
+}
+
+function placeSearch() {
+    const slot = document.querySelector<HTMLElement>(".archives-search-slot")
+    const header = document.querySelector<HTMLElement>(".v-app-header")
+    if (!slot || !header) return
+    const fixedTop = Math.round(header.getBoundingClientRect().bottom + 8)
+    searchPinned.value = slot.getBoundingClientRect().top <= fixedTop
+    document.documentElement.style.setProperty("--archives-search-top", `${fixedTop}px`)
+}
+
+function onPointerMove(event: PointerEvent) {
+    if (event.pointerType === "touch") return
+    const control = (event.target as HTMLElement | null)?.closest<HTMLElement>(
+        ".archives-bar button:not(.archives-sort__option), .archives-years button, .archives-active button, .archives-filters .archives-bullets > button, .archives-display summary",
+    )
+    if (!control) return
+    const rect = control.getBoundingClientRect()
+    control.style.setProperty("--light-x", `${((event.clientX - rect.left) / rect.width) * 100}%`)
+    control.style.setProperty("--light-y", `${((event.clientY - rect.top) / rect.height) * 100}%`)
 }
 
 onMounted(() => {
@@ -173,12 +197,22 @@ onMounted(() => {
     onScroll()
     window.addEventListener("scroll", onScroll, {passive: true})
     window.addEventListener("resize", onScroll)
+    window.addEventListener("pointermove", onPointerMove, {passive: true})
+    document.querySelector(".archives")?.addEventListener("transitionend", onScroll)
+    const header = document.querySelector(".v-app-header")
+    if (header) {
+        headerObserver = new ResizeObserver(() => placeSearch())
+        headerObserver.observe(header)
+    }
 })
 
 onBeforeUnmount(() => {
     clearTimeout(queryTimer)
     window.removeEventListener("scroll", onScroll)
     window.removeEventListener("resize", onScroll)
+    window.removeEventListener("pointermove", onPointerMove)
+    document.querySelector(".archives")?.removeEventListener("transitionend", onScroll)
+    headerObserver?.disconnect()
     archiveProgress.value = 0
 })
 </script>

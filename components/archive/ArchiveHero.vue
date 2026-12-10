@@ -11,11 +11,16 @@
             </template>
         </div>
         <h1 class="archives-hero__title">{{ title }}</h1>
-        <ArchiveSearch
-            :model-value="query"
-            @update:model-value="emit('update:query', $event)"
-            @submit="emit('submit')"
-        />
+        <div class="archives-search-slot">
+            <Teleport to="body" :disabled="!pinned">
+                <ArchiveSearch
+                    :model-value="query"
+                    :pinned="pinned"
+                    @update:model-value="emit('update:query', $event)"
+                    @submit="emit('submit')"
+                />
+            </Teleport>
+        </div>
         <img class="archives-hero__crowd" src="/images/archives-crowd.png" alt="" />
     </section>
 </template>
@@ -26,6 +31,7 @@ defineProps<{
     images: (string | null)[]
     query: string
     progress: number
+    pinned: boolean
 }>()
 
 const emit = defineEmits<{

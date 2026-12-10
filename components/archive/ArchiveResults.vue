@@ -17,10 +17,15 @@
             <table aria-label="Films archivés">
                 <thead>
                     <tr>
-                        <th scope="col"><span class="archives-sr">Affiche</span></th>
-                        <th scope="col">Titre</th>
-                        <th scope="col">Cinéaste</th>
-                        <th scope="col">Date de projection</th>
+                        <th v-if="display.thumbnail" scope="col"><span class="archives-sr">Affiche</span></th>
+                        <th v-if="display.title" scope="col">Titre</th>
+                        <th v-if="display.director" scope="col">Cinéaste</th>
+                        <th v-if="display.year" scope="col">Année</th>
+                        <th v-if="display.country" scope="col">Pays</th>
+                        <th v-if="display.duration" scope="col">Durée</th>
+                        <th v-if="display.language" scope="col">Langue originale</th>
+                        <th v-if="display.sessionType" scope="col">Type de séance</th>
+                        <th v-if="display.date" scope="col">Date de projection</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -28,6 +33,7 @@
                         v-for="view in visible"
                         :key="view.film.id"
                         :view="view"
+                        :display="display"
                     />
                 </tbody>
             </table>

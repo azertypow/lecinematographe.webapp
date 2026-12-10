@@ -16,13 +16,36 @@
             <span>Filtrer</span>
         </button>
         <span class="archives-count" aria-live="polite">{{ countLabel }}</span>
-        <label class="archives-sort">
+        <div ref="sortRoot" class="archives-sort" @focusout="onSortFocusOut">
             <span>Trier par</span>
-            <select :value="sort" aria-label="Trier par" @change="emit('update:sort', ($event.target as HTMLSelectElement).value as ArchiveSort)">
-                <option value="date">Date de projection</option>
-                <option value="title">Titre A–Z</option>
-            </select>
-        </label>
+            <button
+                type="button"
+                class="archives-sort__trigger"
+                :aria-expanded="sortOpen"
+                aria-haspopup="listbox"
+                aria-controls="archives-sort-options"
+                :aria-label="`Trier par · ${sortLabel}`"
+                @click.stop="sortOpen = !sortOpen"
+                @keydown="onSortKeydown"
+            >{{ sortLabel }}</button>
+            <div
+                v-if="sortOpen"
+                id="archives-sort-options"
+                class="archives-sort__panel"
+                role="listbox"
+                aria-label="Trier par"
+            >
+                <button
+                    v-for="option in sortOptions"
+                    :key="option.value"
+                    type="button"
+                    class="archives-sort__option"
+                    role="option"
+                    :aria-selected="sort === option.value"
+                    @click="chooseSort(option.value)"
+                >{{ option.label }}</button>
+            </div>
+        </div>
         <div class="archives-modes" aria-label="Affichage">
             <button type="button" :aria-pressed="mode === 'grid'" @click="emit('update:mode', 'grid')">Grille</button>
             <button type="button" :aria-pressed="mode === 'list'" @click="emit('update:mode', 'list')">Liste</button>
@@ -34,7 +57,7 @@
 import type {ArchiveSort} from "~/_utils/archiveCatalog"
 import type {ArchiveMode} from "~/composables/useArchivePreferences"
 
-defineProps<{
+const props = defineProps<{
     countLabel: string
     sort: ArchiveSort
     mode: ArchiveMode
@@ -46,4 +69,53 @@ const emit = defineEmits<{
     "update:sort": [value: ArchiveSort]
     "update:mode": [value: ArchiveMode]
 }>()
+
+const sortOptions: {value: ArchiveSort, label: string}[] = [
+    {value: "date", label: "Date de projection"},
+    {value: "title", label: "Titre A–Z"},
+]
+
+const sortRoot = ref<HTMLElement | null>(null)
+const sortOpen = ref(false)
+const sortLabel = computed(() => sortOptions.find(option => option.value === props.sort)?.label || "Date de projection")
+
+function chooseSort(value: ArchiveSort) {
+    emit("update:sort", value)
+    sortOpen.value = false
+    sortRoot.value?.querySelector("button")?.focus()
+}
+
+function onSortFocusOut(event: FocusEvent) {
+    const next = event.relatedTarget as Node | null
+    if (!next || sortRoot.value?.contains(next)) return
+    sortOpen.value = false
+}
+
+async function onSortKeydown(event: KeyboardEvent) {
+    if (event.key === "Escape") {
+        sortOpen.value = false
+        return
+    }
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return
+    event.preventDefault()
+    if (!sortOpen.value) sortOpen.value = true
+    await nextTick()
+    const options = [...(sortRoot.value?.querySelectorAll(".archives-sort__option") || [])] as HTMLButtonElement[]
+    const index = options.indexOf(document.activeElement as HTMLButtonElement)
+    const next = index < 0
+        ? (event.key === "ArrowUp" || event.key === "End" ? options.length - 1 : 0)
+        : event.key === "Home"
+            ? 0
+            : event.key === "End"
+                ? options.length - 1
+                : (index + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length
+    options[next]?.focus()
+}
+
+function onDocumentClick(event: MouseEvent) {
+    if (!sortRoot.value?.contains(event.target as Node)) sortOpen.value = false
+}
+
+onMounted(() => document.addEventListener("click", onDocumentClick))
+onBeforeUnmount(() => document.removeEventListener("click", onDocumentClick))
 </script>

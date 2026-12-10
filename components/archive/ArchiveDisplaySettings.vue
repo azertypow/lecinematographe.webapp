@@ -1,7 +1,7 @@
 <template>
     <div class="archives-display">
         <details ref="panel">
-            <summary>Personnaliser l'affichage</summary>
+            <summary>Personnaliser les colonnes</summary>
             <div class="archives-display__panel">
                 <label v-for="field in ARCHIVE_DISPLAY_FIELDS" :key="field.key">
                     <input

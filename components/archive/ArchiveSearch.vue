@@ -1,5 +1,5 @@
 <template>
-    <form class="archives-search" role="search" @submit.prevent="emit('submit')">
+    <form class="archives-search" :class="{'is-fixed': pinned}" role="search" @submit.prevent="emit('submit')">
         <button type="submit" aria-label="Afficher les résultats">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                 <circle cx="10" cy="10" r="7"/>
@@ -28,6 +28,7 @@
 <script setup lang="ts">
 defineProps<{
     modelValue: string
+    pinned: boolean
 }>()
 
 const emit = defineEmits<{
