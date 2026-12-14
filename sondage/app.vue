@@ -61,20 +61,13 @@ function accueil(evenement: MouseEvent) {
     <header class="entete">
       <NuxtLink to="/" class="marque" aria-label="Le Cinématographe" @click="accueil">
         <img
-          class="marque__oeil"
-          src="/marque/leCinematographe-icon.svg"
-          alt=""
-          width="48"
-          height="55"
-        >
-        <img
           class="marque__nom"
           src="/marque/leCinematographe-logo_type--white.svg"
           alt=""
         >
       </NuxtLink>
       <button type="button" class="info" aria-label="Informations" @click="ouvrirInfos">
-        i
+        <span class="info__lettre" aria-hidden="true">i</span>
       </button>
     </header>
     <main id="contenu" class="contenu">

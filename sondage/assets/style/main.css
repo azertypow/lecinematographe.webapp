@@ -23,6 +23,32 @@
   font-display: swap;
 }
 
+:root {
+  --texte-titre: 1.15rem;
+  --texte-question: 1.15rem;
+  --texte-corps: 0.68rem;
+  --texte-reponse: 0.68rem;
+  --texte-bouton: 0.5rem;
+  --texte-champ: 0.62rem;
+  --texte-mention: 0.44rem;
+  --texte-progression: 0.5rem;
+  --texte-info: 0.68rem;
+  --texte-info-titre: 0.7rem;
+  --interligne-titre: 1.16;
+  --interligne-corps: 1.4;
+  --interligne-reponse: 1.28;
+  --mesure: 40ch;
+  --bouton-hauteur: 52px;
+  --reponse-hauteur: 60px;
+  --champ-hauteur: 56px;
+  --touche-info: 52px;
+  --cercle-info: 36px;
+  --marque-hauteur: 26px;
+  --entete-marge: 0.35rem;
+  --entete-hauteur: 56px;
+  --espace-reponses: 0.38rem;
+}
+
 *,
 *::before,
 *::after {
@@ -39,9 +65,9 @@ body {
   background: #000;
   color: #fff;
   font-family: InterVariable, sans-serif;
-  font-size: 0.52rem;
+  font-size: var(--texte-corps);
   font-variation-settings: "wght" 450, "opsz" 20;
-  line-height: 1.45;
+  line-height: var(--interligne-corps);
 }
 
 button,
@@ -88,65 +114,86 @@ textarea {
 .entete {
   position: fixed;
   z-index: 3;
-  top: calc(0.35rem + env(safe-area-inset-top));
+  top: calc(var(--entete-marge) + env(safe-area-inset-top));
   left: 0.55rem;
   right: 0.55rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.6rem;
-  min-height: 64px;
-  padding: 0.2rem 0.35rem 0.2rem 0.7rem;
-  background: #161616;
-  border-radius: 999px;
+  min-height: var(--entete-hauteur);
+  padding: 0 0.15rem;
+  background: transparent;
 }
 
 .marque {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
   min-height: 48px;
   min-width: 48px;
   color: #fff;
   text-decoration: none;
 }
 
-.marque__oeil {
-  height: 34px;
-  width: auto;
-}
-
 .marque__nom {
-  height: 15px;
+  display: block;
+  height: var(--marque-hauteur);
   width: auto;
-  max-width: 46vw;
+  max-width: 70vw;
 }
 
 .info {
+  justify-self: end;
+  position: relative;
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border: 1.5px dotted #fff;
+  width: var(--touche-info);
+  height: var(--touche-info);
+  padding: 0;
+  border: 0;
   border-radius: 50%;
   background: transparent;
   color: #fff;
   font-family: "DIN Dong", sans-serif;
-  font-size: 0.62rem;
+  font-size: 0.52rem;
   line-height: 1;
   cursor: pointer;
 }
 
+.info::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--cercle-info);
+  height: var(--cercle-info);
+  border-radius: 50%;
+  background: repeating-conic-gradient(#fff 0 13deg, transparent 13deg 26deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.6px), #000 calc(100% - 2.6px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3.6px), #000 calc(100% - 2.6px));
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.info__lettre {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 1em;
+  line-height: 1;
+  text-align: center;
+  padding-top: 5px;
+}
+
 .contenu {
-  padding-top: calc(4.15rem + env(safe-area-inset-top));
+  padding-top: calc(var(--entete-marge) + var(--entete-hauteur) + 0.75rem + env(safe-area-inset-top));
 }
 
 .accueil {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 2.6rem;
-  min-height: calc(100dvh - 4.15rem - env(safe-area-inset-top));
+  gap: 2.2rem;
+  min-height: calc(100dvh - var(--entete-marge) - var(--entete-hauteur) - 0.75rem - env(safe-area-inset-top));
   padding: 1.2rem 1rem calc(1.6rem + env(safe-area-inset-bottom));
 }
 
@@ -177,30 +224,38 @@ textarea {
 .etiquette__mot {
   margin: 0.28rem 0;
   font-family: "DIN Dong", sans-serif;
-  font-size: 0.4rem;
+  font-size: var(--texte-mention);
   font-weight: 400;
-  letter-spacing: 0.16em;
-  line-height: 1;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
   text-transform: uppercase;
 }
 
 .bloc__titre,
 .question__intitule {
-  margin: 0 auto 0.7rem;
+  margin: 0 auto 0.75rem;
   max-width: 16em;
   font-family: "DIN Dong", sans-serif;
-  font-size: 1.15rem;
+  font-size: var(--texte-titre);
   font-weight: 400;
-  line-height: 1.08;
+  line-height: var(--interligne-titre);
   text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.question__intitule {
+  font-size: var(--texte-question);
 }
 
 .chapeau,
 .lecture,
 .etat,
-.erreur {
-  margin: 0 auto 0.8rem;
-  max-width: 22em;
+.erreur,
+.texte-riche {
+  margin: 0 auto 0.9rem;
+  max-width: var(--mesure);
+  font-size: var(--texte-corps);
+  line-height: var(--interligne-corps);
 }
 
 .texte-riche p {
@@ -221,19 +276,20 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  padding: 0.35rem 0.85rem;
+  min-height: var(--bouton-hauteur);
+  padding: 0.4rem 1rem;
   border: 0;
   border-radius: 0.18rem;
   background: #fff;
   color: #000;
   font-family: "DIN Dong", sans-serif;
-  font-size: 0.42rem;
+  font-size: var(--texte-bouton);
   letter-spacing: 0.04em;
-  line-height: 1;
+  line-height: 1.1;
   text-decoration: none;
   text-transform: uppercase;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .pilule:disabled {
@@ -254,15 +310,18 @@ textarea {
 .courriel input {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: 48px;
-  padding: 0 0.55rem;
+  min-height: var(--champ-hauteur);
+  padding: 0 0.6rem;
   border: 0;
   background: #000;
   color: #fff;
   font-family: "DIN Dong", sans-serif;
-  font-size: 0.5rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: var(--texte-champ);
+  letter-spacing: 0.03em;
+}
+
+.courriel button {
+  min-height: var(--champ-hauteur);
 }
 
 .courriel input::placeholder {
@@ -285,7 +344,7 @@ textarea {
 .parcours {
   display: flex;
   flex-direction: column;
-  min-height: calc(100dvh - 4.15rem - env(safe-area-inset-top));
+  min-height: calc(100dvh - var(--entete-marge) - var(--entete-hauteur) - 0.75rem - env(safe-area-inset-top));
 }
 
 .parcours__corps {
@@ -306,10 +365,11 @@ textarea {
 }
 
 .progression {
-  margin: -0.55rem 0 0.85rem;
+  margin: -0.35rem 0 0.9rem;
   font-family: "DIN Dong", sans-serif;
-  font-size: 0.4rem;
-  letter-spacing: 0.12em;
+  font-size: var(--texte-progression);
+  letter-spacing: 0.1em;
+  line-height: 1.2;
 }
 
 .zone {
@@ -321,7 +381,7 @@ textarea {
 .echelle {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: var(--espace-reponses);
 }
 
 .echelle {
@@ -332,22 +392,25 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.55rem;
   width: 100%;
-  min-height: 56px;
-  padding: 0.45rem 0.7rem;
+  min-height: var(--reponse-hauteur);
+  padding: 0.55rem 0.9rem;
   border: 1px solid #fff;
   border-radius: 0.18rem;
-  background: #000;
+  background: transparent;
   color: #fff;
   font-family: "DIN Dong", sans-serif;
-  font-size: 0.48rem;
-  line-height: 1.15;
-  text-transform: uppercase;
+  font-size: var(--texte-reponse);
+  line-height: var(--interligne-reponse);
+  text-align: center;
+  text-wrap: balance;
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .echelle .choix {
+  flex: 1 1 0;
+  width: auto;
   min-width: 48px;
   padding-inline: 0.2rem;
 }
@@ -355,30 +418,20 @@ textarea {
 .choix--retenu {
   background: #fff;
   color: #000;
-}
-
-.coche {
-  width: 0.55rem;
-  height: 0.55rem;
-  flex: 0 0 auto;
-  border: 1.5px solid currentColor;
-  border-radius: 0.08rem;
-}
-
-.coche--oui {
-  background: currentColor;
+  border-color: #fff;
 }
 
 .champ {
   display: block;
   width: 100%;
-  min-height: 56px;
-  padding: 0.5rem 0.7rem;
+  min-height: var(--champ-hauteur);
+  padding: 0.55rem 0.75rem;
   border: 1px solid #fff;
   border-radius: 0.18rem;
   background: #000;
   color: #fff;
-  font-size: 0.52rem;
+  font-size: var(--texte-champ);
+  line-height: 1.35;
   text-align: left;
 }
 
@@ -422,12 +475,19 @@ textarea {
 }
 
 .infos__titre {
-  margin: 0 0 0.7rem;
+  margin: 0 0 0.75rem;
   font-family: "DIN Dong", sans-serif;
-  font-size: 0.7rem;
+  font-size: var(--texte-info-titre);
   font-weight: 400;
   letter-spacing: 0.08em;
+  line-height: 1.2;
   text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.infos .lecture,
+.infos .texte-riche {
+  font-size: var(--texte-info);
 }
 
 :focus-visible {
@@ -445,16 +505,7 @@ textarea {
 
 @media (orientation: landscape) {
   .accueil {
-    gap: 1.4rem;
+    gap: 1.5rem;
     justify-content: safe center;
-  }
-
-  .bloc__titre,
-  .question__intitule {
-    font-size: 0.95rem;
-  }
-
-  .marque__nom {
-    max-width: 28vw;
   }
 }
