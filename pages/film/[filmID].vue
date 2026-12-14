@@ -27,6 +27,7 @@
                 </div>
                 <AppFilmDetails
                     :ticket-film="data"
+                    show-past-screenings
                 />
             </div>
         </div>

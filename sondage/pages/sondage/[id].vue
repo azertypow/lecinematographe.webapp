@@ -330,7 +330,6 @@ function toucheChamp(evenement: KeyboardEvent) {
               :aria-checked="retenue(question, option.id)"
               @click="question.type === 'choix-unique' ? choisirUnique(question, option.id) : choisirMultiple(question, option.id)"
             >
-              <span class="coche" :class="{ 'coche--oui': retenue(question, option.id) }" aria-hidden="true" />
               {{ option.libelle }}
             </button>
           </div>
@@ -351,7 +350,6 @@ function toucheChamp(evenement: KeyboardEvent) {
               :aria-checked="valeur(question.id) === option.id"
               @click="choisirUnique(question, option.id)"
             >
-              <span class="coche" :class="{ 'coche--oui': valeur(question.id) === option.id }" aria-hidden="true" />
               {{ option.libelle }}
             </button>
           </div>
