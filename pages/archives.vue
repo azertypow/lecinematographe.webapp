@@ -5,7 +5,7 @@
             :images="hero.images"
             :query="queryInput"
             :progress="archiveProgress"
-            :pinned="searchPinned"
+            :placement="searchPlacement"
             @update:query="queryInput = $event"
             @submit="scrollToResults"
         />
@@ -17,6 +17,7 @@
                 <p v-if="fromCache" class="archives-notice">
                     Les archives affichées proviennent de la dernière consultation enregistrée. La mise à jour est momentanément indisponible.
                 </p>
+                <div ref="controls">
                 <ArchiveToolbar
                     :count-label="filmCountLabel(views.length)"
                     :sort="sort"
@@ -34,7 +35,6 @@
                     @toggle-month="toggleMonth"
                     @toggle-decade="toggleDecade"
                     @toggle-country="toggleValue(filters.countries, $event)"
-                    @toggle-language="toggleValue(filters.languages, $event)"
                     @toggle-session-type="toggleValue(filters.sessionTypes, $event)"
                 />
                 <ArchiveActiveFilters
@@ -48,6 +48,7 @@
                     @toggle-language="toggleValue(filters.languages, $event)"
                     @toggle-session-type="toggleValue(filters.sessionTypes, $event)"
                 />
+                </div>
                 <ArchiveDisplaySettings
                     v-if="mode === 'list'"
                     :display="display"
@@ -67,6 +68,13 @@
                 />
             </template>
         </section>
+        <button
+            v-show="showTop"
+            type="button"
+            class="archives-top"
+            aria-label="Retour en haut"
+            @click="scrollToTop"
+        ><span aria-hidden="true"></span></button>
     </div>
 </template>
 
@@ -100,10 +108,11 @@ const filtersOpen = ref(false)
 const sort = ref<ArchiveSort>(defaultArchiveSort())
 const queryInput = ref("")
 const query = ref("")
-const searchPinned = ref(false)
+const searchPlacement = ref<"rest" | "parallax" | "docked">("rest")
+const showTop = ref(false)
+const controls = ref<HTMLElement | null>(null)
 const visibleCount = ref(PAGE_SIZE)
 let queryTimer: ReturnType<typeof setTimeout> | undefined
-let headerObserver: ResizeObserver | null = null
 
 watch(queryInput, value => {
     clearTimeout(queryTimer)
@@ -163,21 +172,43 @@ function scrollToResults() {
     document.getElementById("archives-collection")?.scrollIntoView({behavior: "smooth", block: "start"})
 }
 
+function scrollToTop() {
+    window.scrollTo({top: 0, behavior: "smooth"})
+}
+
 function onScroll() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     const distance = window.innerWidth <= 700 ? 72 : 130
     const next = Math.min(1, Math.max(0, window.scrollY / distance))
     archiveProgress.value = reduce ? (next > 0.45 ? 1 : 0) : next
     placeSearch()
+    showTop.value = (controls.value?.getBoundingClientRect().bottom ?? 1) < 0
 }
 
 function placeSearch() {
     const slot = document.querySelector<HTMLElement>(".archives-search-slot")
-    const header = document.querySelector<HTMLElement>(".v-app-header")
-    if (!slot || !header) return
-    const fixedTop = Math.round(header.getBoundingClientRect().bottom + 8)
-    searchPinned.value = slot.getBoundingClientRect().top <= fixedTop
-    document.documentElement.style.setProperty("--archives-search-top", `${fixedTop}px`)
+    const bar = document.querySelector<HTMLElement>(".archives-bar")
+    const root = document.querySelector<HTMLElement>(".archives")
+    if (!slot || !bar || !root) return
+    const scrollY = window.scrollY
+    const narrow = window.innerWidth <= 700
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    const drift = reduce ? 0 : Math.min(narrow ? 76 : 120, scrollY * (narrow ? 0.12 : 0.16))
+    const height = narrow ? 48 : 46
+    const parallaxTop = slot.getBoundingClientRect().top + scrollY + drift
+    const dockViewport = bar.getBoundingClientRect().top - 16 - height
+    if (scrollY <= 1) {
+        searchPlacement.value = "rest"
+        return
+    }
+    if (dockViewport <= parallaxTop) {
+        const dock = bar.getBoundingClientRect().top + scrollY - 16 - height - (root.getBoundingClientRect().top + scrollY)
+        root.style.setProperty("--archives-search-dock", `${Math.round(dock)}px`)
+        searchPlacement.value = "docked"
+        return
+    }
+    document.documentElement.style.setProperty("--archives-search-top", `${Math.round(parallaxTop)}px`)
+    searchPlacement.value = "parallax"
 }
 
 function onPointerMove(event: PointerEvent) {
@@ -201,11 +232,6 @@ onMounted(() => {
     window.addEventListener("resize", onScroll)
     window.addEventListener("pointermove", onPointerMove, {passive: true})
     document.querySelector(".archives")?.addEventListener("transitionend", onScroll)
-    const header = document.querySelector(".v-app-header")
-    if (header) {
-        headerObserver = new ResizeObserver(() => placeSearch())
-        headerObserver.observe(header)
-    }
 })
 
 onBeforeUnmount(() => {
@@ -214,7 +240,6 @@ onBeforeUnmount(() => {
     window.removeEventListener("resize", onScroll)
     window.removeEventListener("pointermove", onPointerMove)
     document.querySelector(".archives")?.removeEventListener("transitionend", onScroll)
-    headerObserver?.disconnect()
     archiveProgress.value = 0
 })
 </script>

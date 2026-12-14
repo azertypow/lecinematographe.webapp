@@ -12,10 +12,10 @@
         </div>
         <h1 class="archives-hero__title">{{ title }}</h1>
         <div class="archives-search-slot">
-            <Teleport to="body" :disabled="!pinned">
+            <Teleport :to="placement === 'docked' ? '.archives' : 'body'" :disabled="placement === 'rest'">
                 <ArchiveSearch
                     :model-value="query"
-                    :pinned="pinned"
+                    :placement="placement"
                     @update:model-value="emit('update:query', $event)"
                     @submit="emit('submit')"
                 />
@@ -31,7 +31,7 @@ defineProps<{
     images: (string | null)[]
     query: string
     progress: number
-    pinned: boolean
+    placement: "rest" | "parallax" | "docked"
 }>()
 
 const emit = defineEmits<{

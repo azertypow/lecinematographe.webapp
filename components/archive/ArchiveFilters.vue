@@ -1,106 +1,102 @@
 <template>
     <section id="archives-filters" class="archives-filters" aria-label="Filtres">
-        <div class="archives-filters__dates">
             <fieldset>
                 <legend>Date de projection</legend>
-                <div class="archives-years">
-                    <button
-                        v-for="year in facets.years"
-                        :key="year"
-                        type="button"
-                        :aria-pressed="filters.year === year"
-                        @click="emit('toggleYear', year)"
-                    >{{ year }}</button>
-                </div>
-                <div v-if="filters.year && months.length" class="archives-months">
-                    <p>{{ filters.months.length ? "Mois sélectionnés" : "Tous les mois" }}</p>
-                    <div class="archives-month-grid">
-                        <label v-for="month in months" :key="month">
-                            <input
-                                type="checkbox"
-                                :checked="filters.months.includes(month)"
-                                @change="emit('toggleMonth', month)"
-                            />
-                            {{ monthName(month) }}
-                        </label>
+                <div class="archives-scroll">
+                    <div
+                        ref="yearList"
+                        class="archives-options"
+                        tabindex="0"
+                        @scroll="placeYearThumb"
+                    >
+                        <div class="archives-bullets">
+                            <label v-for="year in facets.years" :key="year">
+                                <input
+                                    type="checkbox"
+                                    :checked="filters.year === year"
+                                    @change="emit('toggleYear', year)"
+                                />
+                                {{ year }}
+                            </label>
+                        </div>
+                        <div v-if="filters.year && months.length" class="archives-months">
+                            <p>{{ filters.months.length ? "Mois sélectionnés" : "Tous les mois" }}</p>
+                            <div class="archives-bullets">
+                                <label v-for="month in months" :key="month">
+                                    <input
+                                        type="checkbox"
+                                        :checked="filters.months.includes(month)"
+                                        @change="emit('toggleMonth', month)"
+                                    />
+                                    {{ monthName(month) }}
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div v-show="yearScrollable" class="archives-scroll__track" aria-hidden="true">
+                        <div class="archives-scroll__thumb" :style="yearThumbStyle"></div>
                     </div>
                 </div>
             </fieldset>
 
             <fieldset>
                 <legend>Décennie du film</legend>
-                <div class="archives-bullets">
-                    <button
-                        v-for="decade in visibleDecades"
-                        :key="decade"
-                        type="button"
-                        :aria-pressed="filters.decade === decade"
-                        @click="emit('toggleDecade', decade)"
-                    >Années {{ decade }}</button>
+                <div class="archives-scroll">
+                    <div
+                        ref="decadeList"
+                        class="archives-options"
+                        tabindex="0"
+                        @scroll="placeDecadeThumb"
+                    >
+                        <div class="archives-bullets">
+                            <label v-for="decade in facets.decades" :key="decade">
+                                <input
+                                    type="checkbox"
+                                    :checked="filters.decade === decade"
+                                    @change="emit('toggleDecade', decade)"
+                                />
+                                Années {{ decade }}
+                            </label>
+                        </div>
+                    </div>
+                    <div v-show="decadeScrollable" class="archives-scroll__track" aria-hidden="true">
+                        <div class="archives-scroll__thumb" :style="decadeThumbStyle"></div>
+                    </div>
                 </div>
-                <button
-                    v-if="facets.decades.length > 5"
-                    type="button"
-                    class="archives-more"
-                    :aria-expanded="decadesOpen"
-                    @click="decadesOpen = !decadesOpen"
-                >{{ decadesOpen ? "Voir moins" : `Voir ${facets.decades.length - 5} autres…` }}</button>
             </fieldset>
-        </div>
 
         <fieldset>
             <legend>Pays de production</legend>
-            <input
-                v-model="countryQuery"
-                class="archives-option-search"
-                type="search"
-                placeholder="Rechercher un pays"
-                aria-label="Filtrer la liste des pays"
-            />
-            <div class="archives-options" tabindex="0">
-                <div class="archives-bullets">
-                    <label v-for="country in visibleCountries" :key="country.code">
-                        <input
-                            type="checkbox"
-                            :checked="filters.countries.includes(country.code)"
-                            @change="emit('toggleCountry', country.code)"
-                        />
-                        {{ country.label }}
-                    </label>
+            <div class="archives-scroll">
+                <div
+                    ref="countryList"
+                    class="archives-options"
+                    tabindex="0"
+                    @scroll="placeCountryThumb"
+                >
+                    <div class="archives-bullets">
+                        <label v-for="country in facets.countries" :key="country.code">
+                            <input
+                                type="checkbox"
+                                :checked="filters.countries.includes(country.code)"
+                                @change="emit('toggleCountry', country.code)"
+                            />
+                            {{ country.label }}
+                        </label>
+                    </div>
+                    <p v-if="facets.countries.length === 0" class="archives-options__empty">Aucun pays</p>
                 </div>
-                <p v-if="visibleCountries.length === 0" class="archives-options__empty">Aucun pays</p>
+                <div v-show="countryScrollable" class="archives-scroll__track" aria-hidden="true">
+                    <div class="archives-scroll__thumb" :style="countryThumbStyle"></div>
+                </div>
             </div>
         </fieldset>
 
-        <fieldset v-if="facets.languages.length">
-            <legend>Langue originale</legend>
-            <input
-                v-model="languageQuery"
-                class="archives-option-search"
-                type="search"
-                placeholder="Rechercher une langue"
-                aria-label="Filtrer la liste des langues"
-            />
-            <div class="archives-options" tabindex="0">
-                <div class="archives-bullets">
-                    <label v-for="language in visibleLanguages" :key="language">
-                        <input
-                            type="checkbox"
-                            :checked="filters.languages.includes(language)"
-                            @change="emit('toggleLanguage', language)"
-                        />
-                        {{ language }}
-                    </label>
-                </div>
-                <p v-if="visibleLanguages.length === 0" class="archives-options__empty">Aucune langue</p>
-            </div>
-        </fieldset>
-
-        <fieldset v-if="facets.sessionTypes.length" class="archives-filters__sessions">
+        <fieldset class="archives-filters__sessions">
             <legend>Type de séance</legend>
-            <div class="archives-options" tabindex="0">
+            <div v-if="facets.sessionTypes.length" class="archives-options" tabindex="0">
                 <div class="archives-bullets">
-                    <label v-for="type in visibleSessionTypes" :key="type">
+                    <label v-for="type in facets.sessionTypes" :key="type">
                         <input
                             type="checkbox"
                             :checked="filters.sessionTypes.includes(type)"
@@ -110,12 +106,13 @@
                     </label>
                 </div>
             </div>
+            <p v-else class="archives-options__empty">Aucun type de séance pour le moment.</p>
         </fieldset>
     </section>
 </template>
 
 <script setup lang="ts">
-import {monthName, normalizeSearch, type ArchiveFacets, type ArchiveFilters} from "~/_utils/archiveCatalog"
+import {monthName, type ArchiveFacets, type ArchiveFilters} from "~/_utils/archiveCatalog"
 
 const props = defineProps<{
     facets: ArchiveFacets
@@ -127,48 +124,74 @@ const emit = defineEmits<{
     toggleMonth: [month: number]
     toggleDecade: [decade: number]
     toggleCountry: [code: string]
-    toggleLanguage: [language: string]
     toggleSessionType: [type: string]
 }>()
 
-const decadesOpen = ref(false)
-const countryQuery = ref("")
-const languageQuery = ref("")
+const yearList = ref<HTMLElement | null>(null)
+const decadeList = ref<HTMLElement | null>(null)
+const countryList = ref<HTMLElement | null>(null)
+const yearScrollable = ref(false)
+const decadeScrollable = ref(false)
+const countryScrollable = ref(false)
+const thumbStyle = () => ({height: "32px", transform: "translateY(0px)"})
+const yearThumbStyle = ref(thumbStyle())
+const decadeThumbStyle = ref(thumbStyle())
+const countryThumbStyle = ref(thumbStyle())
+let listObserver: ResizeObserver | null = null
+let listVisibility: MutationObserver | null = null
 
-const visibleDecades = computed(() => decadesOpen.value ? props.facets.decades : props.facets.decades.slice(0, 5))
-const months = computed(() => props.filters.year ? props.facets.monthsByYear[props.filters.year] || [] : [])
-
-function orderedOptions<T>(options: T[], selected: string[], query: string, label: (option: T) => string, value: (option: T) => string): T[] {
-    const needle = normalizeSearch(query)
-    const visible = options.filter(option => !needle || normalizeSearch(label(option)).includes(needle))
-    const chosen = new Set(selected)
-    return [
-        ...visible.filter(option => chosen.has(value(option))),
-        ...visible.filter(option => !chosen.has(value(option))),
-    ]
+function placeThumb(list: HTMLElement | null, scrollable: typeof yearScrollable, style: typeof yearThumbStyle) {
+    if (!list) return
+    const overflow = list.scrollHeight - list.clientHeight
+    scrollable.value = overflow > 2
+    if (!scrollable.value) return
+    const thumb = Math.max(32, list.clientHeight * (list.clientHeight / list.scrollHeight))
+    const travel = Math.max(0, list.clientHeight - thumb)
+    const top = (list.scrollTop / overflow) * travel
+    style.value = {height: `${thumb}px`, transform: `translateY(${top}px)`}
 }
 
-const visibleCountries = computed(() => orderedOptions(
-    props.facets.countries,
-    props.filters.countries,
-    countryQuery.value,
-    country => country.label,
-    country => country.code,
-))
+function placeYearThumb() {
+    placeThumb(yearList.value, yearScrollable, yearThumbStyle)
+}
 
-const visibleLanguages = computed(() => orderedOptions(
-    props.facets.languages,
-    props.filters.languages,
-    languageQuery.value,
-    language => language,
-    language => language,
-))
+function placeDecadeThumb() {
+    placeThumb(decadeList.value, decadeScrollable, decadeThumbStyle)
+}
 
-const visibleSessionTypes = computed(() => orderedOptions(
-    props.facets.sessionTypes,
-    props.filters.sessionTypes,
-    "",
-    type => type,
-    type => type,
-))
+function placeCountryThumb() {
+    placeThumb(countryList.value, countryScrollable, countryThumbStyle)
+}
+
+function placeScrollThumbs() {
+    placeYearThumb()
+    placeDecadeThumb()
+    placeCountryThumb()
+}
+
+const months = computed(() => props.filters.year ? props.facets.monthsByYear[props.filters.year] || [] : [])
+
+watch([() => props.facets.years, () => props.facets.decades, () => props.facets.countries, months], () => nextTick(placeScrollThumbs))
+
+onMounted(() => {
+    const lists = [yearList.value, decadeList.value, countryList.value].filter((list): list is HTMLElement => !!list)
+    if (!lists.length) return
+    listObserver = new ResizeObserver(() => placeScrollThumbs())
+    for (const list of lists) {
+        listObserver.observe(list)
+        if (list.parentElement) listObserver.observe(list.parentElement)
+    }
+    const section = lists[0].closest(".archives-filters")
+    if (section) {
+        listObserver.observe(section)
+        listVisibility = new MutationObserver(() => nextTick(placeScrollThumbs))
+        listVisibility.observe(section, {attributes: true, attributeFilter: ["style", "class"]})
+    }
+    placeScrollThumbs()
+})
+
+onBeforeUnmount(() => {
+    listObserver?.disconnect()
+    listVisibility?.disconnect()
+})
 </script>
