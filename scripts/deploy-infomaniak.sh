@@ -6,7 +6,7 @@ set -euo pipefail
 : "${INFOMANIAK_REMOTE_PATH:?Variable manquante: INFOMANIAK_REMOTE_PATH}"
 
 INFOMANIAK_PORT="${INFOMANIAK_PORT:-22}"
-EXPECTED_REMOTE_PATH="/sites/lecinematographe.ch"
+EXPECTED_REMOTE_PATH="sites/lecinematographe.ch"
 MODE="${1:-deploy}"
 
 if ! command -v rsync >/dev/null 2>&1; then
@@ -55,6 +55,7 @@ fi
 
 echo "${STEP_LABEL}"
 rsync ${RSYNC_FLAGS} \
+  --exclude "ticket.css" \
   -e "ssh -p ${INFOMANIAK_PORT}" \
   ".output/public/" \
   "${INFOMANIAK_USER}@${INFOMANIAK_HOST}:${INFOMANIAK_REMOTE_PATH}/"

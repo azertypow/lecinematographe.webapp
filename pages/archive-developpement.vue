@@ -93,8 +93,24 @@ import {
     type ArchiveSort,
 } from "~/_utils/archiveCatalog"
 import {useArchiveLogoProgress} from "~/composables/states"
+import {ARCHIVE_PREVIEW_SESSION_URL} from "~/_utils/archivePreview"
 
-useHead({title: "Archives — Le Cinématographe"})
+useHead({
+    title: "Archives — Le Cinématographe",
+    meta: [
+        {name: "robots", content: "noindex, nofollow, noarchive"},
+        {name: "googlebot", content: "noindex, nofollow, noarchive"},
+    ],
+})
+
+if (import.meta.client && !import.meta.dev) {
+    try {
+        const session = await fetch(ARCHIVE_PREVIEW_SESSION_URL, {credentials: "same-origin"})
+        if (!session.ok) window.location.replace("/archive-developpement")
+    } catch {
+        window.location.replace("/archive-developpement")
+    }
+}
 
 const PAGE_SIZE = 30
 const {films, status, fromCache, load} = useArchiveCatalog()

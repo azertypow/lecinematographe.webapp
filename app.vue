@@ -3,11 +3,12 @@ import AppNav from "~/components/AppNav.vue";
 import AppIntroAnimation from "~/components/AppIntroAnimation.vue";
 import {useListOfMessageByDates, usePagesData, usePlayerLink} from "~/composables/states";
 import {type IApiCmsPage, KQL_Admin} from "~/_utils/apiCms";
+import {isArchivePreviewPath} from "~/_utils/archivePreview";
 import type {Ref} from "vue";
 
 const menuIsOpen = useMenuIsOpen()
 const route = useRoute()
-const isArchives = computed(() => route.path === "/archives")
+const isArchives = computed(() => isArchivePreviewPath(route.path))
 const archiveProgress = useArchiveLogoProgress()
 
 watch(isArchives, value => {

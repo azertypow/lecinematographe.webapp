@@ -52,7 +52,7 @@ type MenuEntry = {
 
 const primary: MenuEntry[] = [
     {label: "À l'affiche", href: "/"},
-    {label: "Archives", href: "/archives"},
+    {label: "Archives", href: "/archive-developpement"},
     {label: "Le Cinématographe"},
 ]
 

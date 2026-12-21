@@ -75,9 +75,11 @@
 
 
 <script lang="ts" setup>
+import {isArchivePreviewPath} from "~/_utils/archivePreview"
+
 const menuIsOpen = useMenuIsOpen()
 const route = useRoute()
-const isArchives = computed(() => route.path === "/archives")
+const isArchives = computed(() => isArchivePreviewPath(route.path))
 
 const eyeCanvas = ref<HTMLCanvasElement | null>(null)
 const eyeReady = ref(false)

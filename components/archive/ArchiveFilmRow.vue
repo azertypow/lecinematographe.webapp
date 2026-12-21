@@ -3,7 +3,7 @@
         <td v-if="display.thumbnail" class="archives-row__poster">
             <component
                 :is="display.title ? 'div' : resolveComponent('NuxtLink')"
-                v-bind="display.title ? undefined : {to: `/film/${view.reference.id}`, 'aria-label': view.film.title}"
+                v-bind="display.title ? undefined : {to: archivePreviewFilmPath(view.reference.id), 'aria-label': view.film.title}"
             >
                 <img
                     v-if="posterSrc"
@@ -17,7 +17,7 @@
             </component>
         </td>
         <td v-if="display.title" data-label="Titre">
-            <nuxt-link :to="`/film/${view.reference.id}`">{{ view.film.title }}</nuxt-link>
+            <nuxt-link :to="archivePreviewFilmPath(view.reference.id)">{{ view.film.title }}</nuxt-link>
         </td>
         <td v-if="display.director" data-label="Cinéaste">{{ directors }}</td>
         <td v-if="display.date" class="archives-row__date" data-label="Date de projection">{{ formatArchiveDate(view.reference.startAt) }}</td>
@@ -30,6 +30,7 @@
 
 <script setup lang="ts">
 import {formatArchiveDate, type ArchiveFilmView} from "~/_utils/archiveCatalog"
+import {archivePreviewFilmPath} from "~/_utils/archivePreview"
 import {getCountryName} from "~/_utils/getCountryName"
 import {proxyUrl} from "~/_utils/proxyUrl"
 import type {ArchiveDisplayKey} from "~/composables/useArchivePreferences"

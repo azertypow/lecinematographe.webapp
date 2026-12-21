@@ -1,5 +1,5 @@
 <template>
-    <nuxt-link class="archives-card" :to="`/film/${view.reference.id}`" :aria-label="view.film.title">
+    <nuxt-link class="archives-card" :to="archivePreviewFilmPath(view.reference.id)" :aria-label="view.film.title">
         <img
             v-if="display.thumbnail && posterSrc"
             :src="posterSrc"
@@ -17,6 +17,7 @@
 
 <script setup lang="ts">
 import {formatArchiveDate, type ArchiveFilmView} from "~/_utils/archiveCatalog"
+import {archivePreviewFilmPath} from "~/_utils/archivePreview"
 import {proxyUrl} from "~/_utils/proxyUrl"
 import type {ArchiveDisplayKey} from "~/composables/useArchivePreferences"
 

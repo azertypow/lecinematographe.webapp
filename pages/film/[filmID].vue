@@ -27,7 +27,7 @@
                 </div>
                 <AppFilmDetails
                     :ticket-film="data"
-                    show-past-screenings
+                    :show-past-screenings="showPastScreenings"
                 />
             </div>
         </div>
@@ -57,12 +57,14 @@ import {
 } from "~/_utils/apiTicket";
 import {ticketackApi_screening_byID} from "~/_utils/ticketackFetch";
 import type {ApiTicketack_screening} from "~/_utils/apiTicketack";
+import {isArchivePreviewFilmQuery} from "~/_utils/archivePreview";
 
 const props = defineProps<{
 
 }>()
 
 const data: Ref<UnwrapRef<null | ApiTicketack_screening>> = ref(null)
+const showPastScreenings = computed(() => isArchivePreviewFilmQuery(useRoute().query.from))
 
 const filmList: Ref<UnwrapRef<null | ApiTicketack_screening[]>> = ref(null)
 

@@ -77,7 +77,33 @@ Créer un fichier `.env` (non versionné) en partant de `.env.example` :
 
 ```
 NUXT_PUBLIC_LECINEMATOGRAPHE_ENGINE_TOKEN=...
+ARCHIVE_DEVELOPPEMENT_PASSWORD=...
 ```
+
+## Mot de passe de l'archive de développement
+
+La page privée `https://lecinematographe.ch/archive-developpement` lit le mot de passe uniquement côté serveur.
+
+En production, le mot de passe se trouve hors du dossier web, dans :
+
+```
+~/archive-developpement.env
+```
+
+Le fichier contient une seule ligne :
+
+```
+ARCHIVE_DEVELOPPEMENT_PASSWORD=...
+```
+
+Pour définir ou modifier le mot de passe :
+
+1. Se connecter en SSH au serveur Infomaniak.
+2. Éditer `~/archive-developpement.env`.
+3. Remplacer la valeur de `ARCHIVE_DEVELOPPEMENT_PASSWORD`.
+4. Enregistrer le fichier. Aucun nouveau déploiement n'est nécessaire.
+
+Le mot de passe ne doit jamais être ajouté au dépôt Git, au code JavaScript, ni au dossier `sites/lecinematographe.ch`.
 
 
 ## appel a l'api lié au service de ticketatck

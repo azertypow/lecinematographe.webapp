@@ -5,7 +5,7 @@
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
-    "generate": "nuxt generate",
+    "generate": "nuxt generate && rm -rf .output/public/archive-developpement",
     "deploy:prepare": "bash ./scripts/build-release.sh",
     "deploy:infomaniak": "bash ./scripts/deploy-infomaniak.sh",
     "deploy:infomaniak:dry": "bash ./scripts/deploy-infomaniak.sh --dry-run",
