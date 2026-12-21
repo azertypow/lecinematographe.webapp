@@ -153,7 +153,7 @@ function scrollToNewsletter() {
         <transition
         >
             <div class="v-app__nav-container app-flex app-flex--nowrap app-flex--justify_center app-flex--sm"
-                 v-if="useMenuIsOpen().value"
+                 v-if="menuIsOpen && !isArchives"
             >
                 <div class="app-flex__basis-16-24 app-flex--sm__basis-1-1 v-app__nav-container__grid">
                     <AppNav/>
@@ -249,6 +249,11 @@ regular styles
     z-index: 1000;
 }
 
+.v-app--archives .v-app__header-container,
+.v-app--archives .v-app__nav-container {
+    top: 0;
+}
+
 .v-app__nav-container {
     position: fixed;
     top: .5rem;
@@ -274,7 +279,7 @@ regular styles
 }
 
 .v-app--archives .v-app__page-container {
-    padding-top: calc(3.15rem + (1 - var(--archive-progress, 0)) * 2.4rem);
+    padding-top: calc(2.65rem + (1 - var(--archive-progress, 0)) * 2.4rem);
     overflow: visible;
 }
 

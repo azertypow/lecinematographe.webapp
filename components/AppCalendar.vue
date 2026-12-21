@@ -17,7 +17,7 @@
             <div class="v-app-calendar__layout">
                 <div class="v-app-calendar__dates"
                 >
-                    <div class="v-app-calendar__nav-button app-flex app-flex__basis-24-24 app-flex--justify_space-between app-flex--align_flex-start">
+                    <div class="v-app-calendar__nav-button">
                         <button
                             v-if="canGoPrev"
                             class="v-app-calendar__nav-button__item v-app-film-list__arrow-nav v-app-film-list__arrow-nav--left"
@@ -258,13 +258,24 @@ async function preloadComingSoonDates(dates: Date[]) {
 }
 
 .v-app-calendar__nav-button {
+    --calendar-arrow-size: 50px;
+    position: relative;
     display: flex;
     width: 100%;
+    box-sizing: border-box;
     flex-wrap: nowrap;
-    justify-content: space-between;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: var(--calendar-arrow-size);
+    padding-left: calc(var(--calendar-arrow-size) + 0.35rem);
+    padding-right: calc(var(--calendar-arrow-size) + 0.35rem);
 
     @media (max-width: 800px) {
-        align-items: flex-start;
+        --calendar-arrow-size: 40px;
+    }
+
+    @media (max-width: 400px) {
+        --calendar-arrow-size: 35px;
     }
 }
 
@@ -287,8 +298,9 @@ async function preloadComingSoonDates(dates: Date[]) {
     display: flex;
     flex-wrap: nowrap;
     width: auto;
+    max-width: 100%;
     gap: 0.4rem;
-    justify-content: space-between;
+    justify-content: center;
     flex-shrink: 0;
 
     > div {
@@ -339,13 +351,17 @@ async function preloadComingSoonDates(dates: Date[]) {
 }
 
 .v-app-film-list__arrow-nav {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
   display: flex;
   justify-content: center;
   align-items: center;
   background: white;
   border-radius: 100%;
-  width:  50px;
-  height: 50px;
+  width: var(--calendar-arrow-size);
+  height: var(--calendar-arrow-size);
   box-shadow: none;
   cursor: pointer;
   flex-shrink: 0;
@@ -356,19 +372,11 @@ async function preloadComingSoonDates(dates: Date[]) {
     height: auto;
     fill: black;
   }
-
-  @media (max-width: 800px) {
-    width: 40px;
-    height: 40px;
-  }
-
-  @media (max-width: 400px) {
-    width: 35px;
-    height: 35px;
-  }
 }
 
 .v-app-film-list__arrow-nav--left {
+    left: 0;
+    right: auto;
     transform: rotate(180deg);
 }
 

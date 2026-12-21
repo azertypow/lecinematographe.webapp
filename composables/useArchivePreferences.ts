@@ -13,13 +13,13 @@ export type ArchiveMode = "grid" | "list"
 
 export const ARCHIVE_LIST_COLUMNS: {key: ArchiveDisplayKey, label: string, locked?: boolean}[] = [
     {key: "thumbnail", label: "Miniature", locked: true},
-    {key: "title", label: "Titre du film", locked: true},
-    {key: "director", label: "Cinéaste", locked: true},
-    {key: "year", label: "Année de réalisation"},
+    {key: "title", label: "Titre"},
+    {key: "director", label: "Cinéaste"},
     {key: "date", label: "Date de projection"},
     {key: "country", label: "Pays"},
     {key: "language", label: "Langue originale"},
     {key: "sessionType", label: "Type de séance"},
+    {key: "year", label: "Année de réalisation"},
 ]
 
 export const ARCHIVE_CUSTOM_COLUMNS = ARCHIVE_LIST_COLUMNS.filter(field => !field.locked)
@@ -51,8 +51,6 @@ export function normalizeDisplay(saved: unknown): Record<ArchiveDisplayKey, bool
         if (typeof record[field.key] === "boolean") display[field.key] = record[field.key]
     }
     display.thumbnail = true
-    display.title = true
-    display.director = true
     return display
 }
 

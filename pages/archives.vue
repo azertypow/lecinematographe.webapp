@@ -72,15 +72,17 @@
             v-show="showTop"
             type="button"
             class="archives-top"
-            aria-label="Retour en haut"
-            @click="scrollToTop"
+            aria-label="Retour aux filtres"
+            @click="scrollToFilters"
         ><span aria-hidden="true"></span></button>
+        <ArchiveMenu />
     </div>
 </template>
 
 <script setup lang="ts">
 import type {ArchiveHero} from "~/_utils/apiCms"
 import {fetchArchiveHero} from "~/_utils/apiCms"
+import ArchiveMenu from "~/components/archive/ArchiveMenu.vue"
 import {
     archiveFacets,
     emptyArchiveFilters,
@@ -172,8 +174,21 @@ function scrollToResults() {
     document.getElementById("archives-collection")?.scrollIntoView({behavior: "smooth", block: "start"})
 }
 
-function scrollToTop() {
-    window.scrollTo({top: 0, behavior: "smooth"})
+function scrollToFilters() {
+    const target = controls.value
+    if (!target) return
+    const header = document.querySelector<HTMLElement>(".v-app-header")
+    const offset = (header?.getBoundingClientRect().height ?? 0) + 12
+    const top = target.getBoundingClientRect().top + window.scrollY - offset
+    window.scrollTo({top: Math.max(0, top), behavior: "smooth"})
+}
+
+function placeCrowd(reduce: boolean) {
+    const hero = document.querySelector<HTMLElement>(".archives-hero")
+    const root = document.querySelector<HTMLElement>(".archives")
+    if (!hero || !root) return
+    const shift = reduce ? 0 : Math.min(hero.offsetHeight, Math.max(0, window.scrollY))
+    root.style.setProperty("--archives-crowd-shift", `${Math.round(shift)}px`)
 }
 
 function onScroll() {
@@ -181,6 +196,7 @@ function onScroll() {
     const distance = window.innerWidth <= 700 ? 72 : 130
     const next = Math.min(1, Math.max(0, window.scrollY / distance))
     archiveProgress.value = reduce ? (next > 0.45 ? 1 : 0) : next
+    placeCrowd(reduce)
     placeSearch()
     showTop.value = (controls.value?.getBoundingClientRect().bottom ?? 1) < 0
 }
@@ -188,27 +204,24 @@ function onScroll() {
 function placeSearch() {
     const slot = document.querySelector<HTMLElement>(".archives-search-slot")
     const bar = document.querySelector<HTMLElement>(".archives-bar")
-    const root = document.querySelector<HTMLElement>(".archives")
-    if (!slot || !bar || !root) return
+    if (!slot || !bar) return
     const scrollY = window.scrollY
     const narrow = window.innerWidth <= 700
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    const drift = reduce ? 0 : Math.min(narrow ? 76 : 120, scrollY * (narrow ? 0.12 : 0.16))
+    const drift = reduce ? 0 : Math.min(narrow ? 108 : 176, scrollY * (narrow ? 0.18 : 0.24))
     const height = narrow ? 48 : 46
+    const dockGap = narrow ? 28 : 40
     const parallaxTop = slot.getBoundingClientRect().top + scrollY + drift
-    const dockViewport = bar.getBoundingClientRect().top - 16 - height
+    const dockTop = bar.getBoundingClientRect().top - dockGap - height
     if (scrollY <= 1) {
         searchPlacement.value = "rest"
         return
     }
-    if (dockViewport <= parallaxTop) {
-        const dock = bar.getBoundingClientRect().top + scrollY - 16 - height - (root.getBoundingClientRect().top + scrollY)
-        root.style.setProperty("--archives-search-dock", `${Math.round(dock)}px`)
-        searchPlacement.value = "docked"
-        return
-    }
-    document.documentElement.style.setProperty("--archives-search-top", `${Math.round(parallaxTop)}px`)
-    searchPlacement.value = "parallax"
+    document.documentElement.style.setProperty(
+        "--archives-search-top",
+        `${Math.round(dockTop <= parallaxTop ? dockTop : parallaxTop)}px`,
+    )
+    searchPlacement.value = dockTop <= parallaxTop ? "docked" : "parallax"
 }
 
 function onPointerMove(event: PointerEvent) {

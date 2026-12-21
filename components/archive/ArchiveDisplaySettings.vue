@@ -3,14 +3,16 @@
         <details ref="panel">
             <summary>Personnaliser les colonnes</summary>
             <div class="archives-display__panel">
-                <label v-for="field in ARCHIVE_CUSTOM_COLUMNS" :key="field.key">
-                    <input
-                        type="checkbox"
-                        :checked="display[field.key]"
-                        @change="emit('toggle', field.key)"
-                    />
-                    {{ field.label }}
-                </label>
+                <div v-for="(group, index) in columnGroups" :key="index" class="archives-display__col">
+                    <label v-for="key in group" :key="key">
+                        <input
+                            type="checkbox"
+                            :checked="display[key]"
+                            @change="emit('toggle', key)"
+                        />
+                        {{ fieldByKey[key].label }}
+                    </label>
+                </div>
                 <button type="button" @click="emit('reset')">Rétablir l'affichage par défaut</button>
             </div>
         </details>
@@ -19,6 +21,13 @@
 
 <script setup lang="ts">
 import {ARCHIVE_CUSTOM_COLUMNS, type ArchiveDisplayKey} from "~/composables/useArchivePreferences"
+
+const columnGroups: ArchiveDisplayKey[][] = [
+    ["title", "date", "director", "sessionType"],
+    ["country", "language", "year"],
+]
+
+const fieldByKey = Object.fromEntries(ARCHIVE_CUSTOM_COLUMNS.map(field => [field.key, field])) as Record<ArchiveDisplayKey, {key: ArchiveDisplayKey, label: string}>
 
 defineProps<{
     display: Record<ArchiveDisplayKey, boolean>

@@ -9,20 +9,14 @@
             @error="useOriginal = true"
         />
         <span v-else-if="display.thumbnail" class="archives-letterposter">{{ view.film.title }}</span>
-        <strong v-if="display.title">{{ view.film.title }}</strong>
-        <small v-if="display.director">{{ directors }}</small>
-        <small v-if="display.year">{{ view.film.year ?? "—" }}</small>
-        <small v-if="display.country">{{ countries }}</small>
-        <small v-if="display.duration">{{ view.film.duration ? `${view.film.duration} min` : "—" }}</small>
-        <small v-if="display.language">{{ languages }}</small>
-        <small v-if="display.sessionType">{{ sessionType }}</small>
-        <small v-if="display.date">{{ formatArchiveDate(view.reference.startAt) }}</small>
+        <strong>{{ view.film.title }}</strong>
+        <small>{{ directors }}</small>
+        <small>{{ formatArchiveDate(view.reference.startAt) }}</small>
     </nuxt-link>
 </template>
 
 <script setup lang="ts">
 import {formatArchiveDate, type ArchiveFilmView} from "~/_utils/archiveCatalog"
-import {getCountryName} from "~/_utils/getCountryName"
 import {proxyUrl} from "~/_utils/proxyUrl"
 import type {ArchiveDisplayKey} from "~/composables/useArchivePreferences"
 
@@ -41,7 +35,4 @@ const posterSrc = computed(() => {
 })
 
 const directors = computed(() => props.view.film.directors.join(", ") || "—")
-const countries = computed(() => props.view.film.countries.map(code => getCountryName(code).value).join(", ") || "—")
-const languages = computed(() => props.view.film.originalLanguages.join(", ") || "—")
-const sessionType = computed(() => props.view.reference.sessionTypes.join(", ") || "—")
 </script>

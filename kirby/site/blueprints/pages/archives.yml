@@ -25,9 +25,11 @@ columns:
         fields:
           hero_title:
             label: Titre
-            type: text
+            type: textarea
+            buttons: false
+            size: small
             default: "Les archives du Cinématographe"
-            help: Titre affiché dans la hero section. Les films viennent de la programmation, pas de cette page.
+            help: Titre affiché dans la hero section. Un retour à la ligne est conservé. Les films viennent de la programmation, pas de cette page.
 
           show_in_nav:
             label: Navigation

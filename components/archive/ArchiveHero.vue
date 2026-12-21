@@ -12,7 +12,7 @@
         </div>
         <h1 class="archives-hero__title">{{ title }}</h1>
         <div class="archives-search-slot">
-            <Teleport :to="placement === 'docked' ? '.archives' : 'body'" :disabled="placement === 'rest'">
+            <Teleport to="body" :disabled="placement === 'rest'">
                 <ArchiveSearch
                     :model-value="query"
                     :placement="placement"
@@ -21,7 +21,8 @@
                 />
             </Teleport>
         </div>
-        <img class="archives-hero__crowd" src="/images/archives-crowd.png" alt="" />
+        <img class="archives-hero__crowd archives-hero__crowd--back" src="/images/archives-fond-second.png" alt="" />
+        <img class="archives-hero__crowd archives-hero__crowd--front" src="/images/archives-fond-premier.png" alt="" />
     </section>
 </template>
 
