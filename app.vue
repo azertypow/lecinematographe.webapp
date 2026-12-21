@@ -3,9 +3,17 @@ import AppNav from "~/components/AppNav.vue";
 import AppIntroAnimation from "~/components/AppIntroAnimation.vue";
 import {useListOfMessageByDates, usePagesData, usePlayerLink} from "~/composables/states";
 import {type IApiCmsPage, KQL_Admin} from "~/_utils/apiCms";
+import {isArchivePreviewPath} from "~/_utils/archivePreview";
 import type {Ref} from "vue";
 
 const menuIsOpen = useMenuIsOpen()
+const route = useRoute()
+const isArchives = computed(() => isArchivePreviewPath(route.path))
+const archiveProgress = useArchiveLogoProgress()
+
+watch(isArchives, value => {
+    if (!value) archiveProgress.value = 0
+})
 
 useRouter().beforeEach((to, from) => {
     menuIsOpen.value = false
@@ -84,7 +92,7 @@ function scrollToNewsletter() {
 </script>
 
 <template>
-    <main class="v-app">
+    <main class="v-app" :class="{'v-app--archives': isArchives}" :style="isArchives ? {'--archive-progress': archiveProgress} : undefined">
       <img src="/images/newsletter_button_computer.svg"
            class="lc-page__button-newsletter"
            alt="image pour scroller jusqu'à la newsletter"
@@ -138,7 +146,7 @@ function scrollToNewsletter() {
         </transition>
         <div class="v-app__header-container app-flex app-flex--nowrap app-flex--justify_center app-flex--sm"
         >
-            <div class="app-flex__basis-16-24 app-flex--sm__basis-1-1">
+            <div class="app-flex--sm__basis-1-1" :class="isArchives ? 'app-flex__basis-1-1' : 'app-flex__basis-16-24'">
                 <AppHeader/>
             </div>
         </div>
@@ -146,7 +154,7 @@ function scrollToNewsletter() {
         <transition
         >
             <div class="v-app__nav-container app-flex app-flex--nowrap app-flex--justify_center app-flex--sm"
-                 v-if="useMenuIsOpen().value"
+                 v-if="menuIsOpen && !isArchives"
             >
                 <div class="app-flex__basis-16-24 app-flex--sm__basis-1-1 v-app__nav-container__grid">
                     <AppNav/>
@@ -242,6 +250,11 @@ regular styles
     z-index: 1000;
 }
 
+.v-app--archives .v-app__header-container,
+.v-app--archives .v-app__nav-container {
+    top: 0;
+}
+
 .v-app__nav-container {
     position: fixed;
     top: .5rem;
@@ -264,6 +277,15 @@ regular styles
     overflow: hidden;
     padding-top: calc( var(--lc-header-height) + 1rem);
     min-height: calc(100vh + 5rem);
+}
+
+.v-app--archives .v-app__page-container {
+    padding-top: calc(2.65rem + (1 - var(--archive-progress, 0)) * 2.4rem);
+    overflow: visible;
+}
+
+.v-app--archives .lc-page__button-newsletter {
+    display: none;
 }
 
 .v-app__loader-container {

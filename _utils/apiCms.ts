@@ -16,7 +16,7 @@ export type KQL_Admin_response = {
 }
 
 export async function KQL_Admin({ query, select }: { query: string; select: {[key: string]: string | boolean | { query: string, select: boolean }} }): Promise<KQL_Admin_response> {
-    const api = "https://cms.lecinematographe.ch/api/query";
+    const api = import.meta.dev ? "/__cms/query" : "https://cms.lecinematographe.ch/api/query";
 
     const headers = {
         "Content-Type": "application/json",
@@ -73,6 +73,64 @@ export type Api_blocks_content = {
     content: {
         "image": string[]
     },
+}
+
+export type ArchiveHero = {
+    title: string
+    images: (string | null)[]
+}
+
+const ARCHIVE_HERO_DEFAULT = "Les archives du Cinématographe"
+
+function cmsText(value: unknown): string {
+    return typeof value === "string" ? value.trim() : ""
+}
+
+function cmsUrl(value: unknown): string | null {
+    if (typeof value !== "string" || !value.trim()) return null
+    if (value.startsWith("http://") || value.startsWith("https://")) return value
+    return `https://cms.lecinematographe.ch${value.startsWith("/") ? value : `/${value}`}`
+}
+
+export async function fetchArchiveHero(): Promise<ArchiveHero> {
+    const fallback: ArchiveHero = {
+        title: ARCHIVE_HERO_DEFAULT,
+        images: [null, null, null, null, null, null],
+    }
+
+    try {
+        const page = await KQL_Admin({
+            query: "site.find('archives')",
+            select: {
+                hero_title: true,
+                title: true,
+            },
+        })
+        if (!page?.result) return fallback
+        const title = cmsText(page.result.hero_title) || fallback.title
+
+        try {
+            const images = await KQL_Admin({
+                query: "site.find('archives')",
+                select: {
+                    image_1: "page.hero_image_1.toFileUrl(1400)",
+                    image_2: "page.hero_image_2.toFileUrl(1400)",
+                    image_3: "page.hero_image_3.toFileUrl(1400)",
+                    image_4: "page.hero_image_4.toFileUrl(1400)",
+                    image_5: "page.hero_image_5.toFileUrl(1400)",
+                    image_6: "page.hero_image_6.toFileUrl(1400)",
+                },
+            })
+            return {
+                title,
+                images: [1, 2, 3, 4, 5, 6].map(index => cmsUrl(images?.result?.[`image_${index}`])),
+            }
+        } catch {
+            return {title, images: fallback.images}
+        }
+    } catch {
+        return fallback
+    }
 }
 
 export type FilmList = {

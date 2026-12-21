@@ -1,0 +1,6 @@
+User-agent: *
+Crawl-delay: 10
+Disallow: /archive-developpement
+Disallow: /archive-developpement/
+Disallow: /archive-developpement.php
+Disallow: /archive-developpement-session.php

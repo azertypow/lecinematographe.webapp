@@ -11,6 +11,18 @@ export default defineNuxtConfig({
       port: 3001
   },
 
+  vite: {
+      server: {
+          proxy: {
+              "/__cms": {
+                  target: "https://cms.lecinematographe.ch",
+                  changeOrigin: true,
+                  rewrite: (path) => path.replace(/^\/__cms/, "/api"),
+              },
+          },
+      },
+  },
+
   css: [
       '~/assets/style/_main.scss'
   ],

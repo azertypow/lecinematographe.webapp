@@ -8,6 +8,14 @@ RedirectMatch 404 /\.git
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Temporary private archive preview: always go through the PHP gate.
+  RewriteRule ^archive-developpement/?$ /archive-developpement.php [L]
+  RewriteRule ^archive-developpement/index\.html$ /archive-developpement.php [L]
+  RewriteRule ^archive-developpement\.html$ /archive-developpement.php [L]
+  RewriteRule ^archive-developpement-session\.php$ - [L]
+  RewriteRule ^archive-developpement-auth\.php$ - [F,L]
+
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
